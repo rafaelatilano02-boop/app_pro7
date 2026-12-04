@@ -231,19 +231,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            if (cordsHeight >= 30)
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  12,
-                                  12,
-                                  12,
-                                  0,
-                                ),
-                                // Alto fijo calculado del alto de pantalla: un
-                                // LayoutBuilder aquí rompe SliverFillRemaining
-                                // (no admite medidas intrínsecas).
-                                child: cords(cordsHeight),
+                            // Este bloque siempre existe (con alto 0 si no
+                            // hay espacio). Si aparece o desaparece al abrir
+                            // el teclado, Flutter recrea el formulario y el
+                            // teclado se cierra.
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                12,
+                                cordsHeight >= 30 ? 12 : 0,
+                                12,
+                                0,
                               ),
+                              // Alto fijo calculado del alto de pantalla: un
+                              // LayoutBuilder aquí rompe SliverFillRemaining
+                              // (no admite medidas intrínsecas).
+                              child: cords(cordsHeight),
+                            ),
                             Padding(
                               padding: EdgeInsets.fromLTRB(
                                 24,
