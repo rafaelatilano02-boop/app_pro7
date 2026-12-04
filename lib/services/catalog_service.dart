@@ -10,8 +10,12 @@ class PagedResult {
   final int lastPage;
   final String? error;
 
-  const PagedResult(this.items,
-      {this.currentPage = 1, this.lastPage = 1, this.error});
+  const PagedResult(
+    this.items, {
+    this.currentPage = 1,
+    this.lastPage = 1,
+    this.error,
+  });
 
   bool get hasMore => currentPage < lastPage;
 
@@ -19,8 +23,10 @@ class PagedResult {
     try {
       final res = await ApiClient.get(path);
       if (res.statusCode == 404) {
-        return PagedResult(const [],
-            error: ApiClient.notFound(path.split('?').first)['message']);
+        return PagedResult(
+          const [],
+          error: ApiClient.notFound(path.split('?').first)['message'],
+        );
       }
       final data = jsonDecode(res.body);
       final meta = data is Map && data['meta'] is Map ? data['meta'] : {};
@@ -57,7 +63,8 @@ class ProductService {
     if (page > 1) return const PagedResult([]);
     final items = await ApiService.searchItems(input);
     return PagedResult(
-        (items is List ? items : []).whereType<Map>().map(normalize).toList());
+      (items is List ? items : []).whereType<Map>().map(normalize).toList(),
+    );
   }
 
   /// Unifica los nombres de campos que devuelven las distintas rutas.
@@ -74,8 +81,12 @@ class ProductService {
       return '';
     }
 
-    item['description'] = pick(
-        ['description', 'name', 'full_description', 'item_description']);
+    item['description'] = pick([
+      'description',
+      'name',
+      'full_description',
+      'item_description',
+    ]);
     item['id'] ??= raw['item_id'] ?? nested['id'];
     if (item['sale_unit_price'] == null) {
       item['sale_unit_price'] = pick(['price', 'unit_price']);
@@ -94,9 +105,15 @@ class ProductService {
     required double stock,
     required double stockMin,
   }) {
+    // Los servicios (unidad ZZ) no necesitan código interno: si se deja
+    // vacío se genera uno, porque PRO7 lo exige al guardar.
+    var code = internalId.trim();
+    if (code.isEmpty && unitTypeId == 'ZZ') {
+      code = 'SRV-${DateTime.now().millisecondsSinceEpoch}';
+    }
     return ApiClient.postJson('/item', {
       'description': description.trim(),
-      'internal_id': internalId.trim().isEmpty ? null : internalId.trim(),
+      'internal_id': code.isEmpty ? null : code,
       'barcode': barcode.trim(),
       'unit_type_id': unitTypeId,
       'currency_type_id': 'PEN',
@@ -148,9 +165,12 @@ class CustomerService {
     '0': 'Otros',
   };
 
-  static Future<PagedResult> records({String input = '', int page = 1}) =>
-      PagedResult.fetch(
-          '/persons/customers/records?input=${Uri.encodeComponent(input.trim())}&page=$page');
+  static Future<PagedResult> records({
+    String input = '',
+    int page = 1,
+  }) => PagedResult.fetch(
+    '/persons/customers/records?input=${Uri.encodeComponent(input.trim())}&page=$page',
+  );
 
   static Future<Map> save({
     dynamic id,
@@ -195,7 +215,8 @@ class CustomerService {
 class QuotationService {
   static Future<List> list({String input = ''}) async {
     final data = await ApiClient.getJson(
-        '/quotations/list?input=${Uri.encodeComponent(input.trim())}');
+      '/quotations/list?input=${Uri.encodeComponent(input.trim())}',
+    );
     return ApiClient.extractList(data);
   }
 

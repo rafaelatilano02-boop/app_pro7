@@ -240,10 +240,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const AboutListTile(
           icon: Icon(Icons.info_outline),
-          applicationName: 'Quipu',
+          applicationName: 'Quipu Pro',
           applicationVersion: appVersion,
           applicationLegalese: 'Punto de venta conectado a tu facturador electrónico.',
-          child: Text('Acerca de Quipu ($appVersion)'),
+          child: Text('Acerca de Quipu Pro ($appVersion)'),
         ),
         const SizedBox(height: 24),
       ]),

@@ -517,7 +517,11 @@ class _ProductFormState extends State<_ProductForm> {
               child: TextField(
                 controller: _code,
                 decoration: fieldDecoration(
-                  _isNew ? 'Código interno (auto)' : 'Código interno *',
+                  _isNew
+                      ? (_isServiceUnit
+                            ? 'Código interno (opcional)'
+                            : 'Código interno (auto)')
+                      : 'Código interno *',
                 ),
               ),
             ),

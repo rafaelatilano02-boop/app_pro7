@@ -38,17 +38,17 @@ android {
         create("tufact") {
             dimension = "domain"
             applicationIdSuffix = ".tufact"
-            manifestPlaceholders["appName"] = "Quipu Tufact"
+            manifestPlaceholders["appName"] = "Quipu Pro"
         }
         create("tufactnet") {
             dimension = "domain"
             applicationIdSuffix = ".tufactnet"
-            manifestPlaceholders["appName"] = "Quipu TufactNet"
+            manifestPlaceholders["appName"] = "Quipu Pro"
         }
         create("erpfcs") {
             dimension = "domain"
             applicationIdSuffix = ".erpfcs"
-            manifestPlaceholders["appName"] = "Quipu ERPFCS"
+            manifestPlaceholders["appName"] = "Quipu Pro App"
         }
     }
 

@@ -476,7 +476,7 @@ class _Brand extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              'Quipu',
+              'Quipu Pro',
               style: TextStyle(
                 color: onBand.withValues(alpha: 0.9),
                 fontSize: compact ? 20 : 26,

@@ -20,7 +20,7 @@ class MyApp extends StatelessWidget {
           valueListenable: ThemeService.colorIndex,
           builder: (_, _, _) {
             return MaterialApp(
-              title: 'Quipu',
+              title: 'Quipu Pro',
               debugShowCheckedModeBanner: false,
               themeMode: mode,
               theme: ThemeService.buildTheme(Brightness.light),

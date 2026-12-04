@@ -13,7 +13,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
       await tester.pump(const Duration(seconds: 2));
       expect(tester.takeException(), isNull);
-      expect(find.text('Quipu'), findsOneWidget);
+      expect(find.text('Quipu Pro'), findsOneWidget);
     });
   }
 }
