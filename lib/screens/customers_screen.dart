@@ -152,6 +152,11 @@ class _CustomerFormState extends State<CustomerForm> {
     );
     if (!mounted) return;
     setState(() => _saving = false);
+    if (res['duplicate'] == true) {
+      showSnack(context, 'Cliente ya ha sido registrado', error: true);
+      Navigator.pop(context);
+      return;
+    }
     if (res['success'] == true) {
       showSnack(context, '${res['message'] ?? 'Cliente guardado'}');
       Navigator.pop(context, true);

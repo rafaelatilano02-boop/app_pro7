@@ -635,6 +635,15 @@ class _PosScreenState extends State<PosScreen> {
             );
             setDlgState(() => saving = false);
 
+            if (res is Map && res['duplicate'] == true) {
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Cliente ya ha sido registrado')),
+                );
+              }
+              return;
+            }
             if (res is Map && res['success'] == true) {
               final created = res['data'] ??
                   {
@@ -1179,6 +1188,15 @@ class _PosScreenState extends State<PosScreen> {
               ),
             ),
             actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  if (mounted) {
+                    Navigator.of(this.context).popUntil((r) => r.isFirst);
+                  }
+                },
+                child: const Text('IR AL INICIO'),
+              ),
               TextButton(
                 onPressed: () {
                   Navigator.pop(ctx);

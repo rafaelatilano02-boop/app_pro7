@@ -129,11 +129,11 @@ class ApiService {
     return ApiClient.extractList(data, 'customers');
   }
 
-  /// Consultar DNI (8 dígitos) o RUC (11 dígitos) en SUNAT/RENIEC
+  /// Consultar DNI (8 dígitos) o RUC (11 dígitos) vía ApiPeruDev de PRO7
   static Future consultDocument(String number) async {
     final clean = number.trim();
     final type = clean.length == 11 ? 'ruc' : 'dni';
-    final data = await ApiClient.getJson('/services/$type/$clean');
+    final data = await ApiClient.getJson('/service/$type/$clean');
     return data ?? {'success': false, 'message': 'Error consultando $type'};
   }
 
@@ -145,7 +145,27 @@ class ApiService {
     String address = '-',
     String email = '',
     String telephone = '',
-  }) {
+  }) async {
+    // Si el documento ya existe, no se intenta crear de nuevo.
+    final doc = number.trim();
+    if (doc.isNotEmpty && doc != '99999999') {
+      try {
+        final found = await searchCustomers(
+          doc,
+          docType: doc.length == 11 ? '01' : '03',
+        );
+        final exists = found.any(
+          (c) => c is Map && '${c['number']}'.trim() == doc,
+        );
+        if (exists) {
+          return {
+            'success': false,
+            'duplicate': true,
+            'message': 'Cliente ya ha sido registrado',
+          };
+        }
+      } catch (_) {}
+    }
     return ApiClient.postJson('/person', {
       'type': 'customers',
       'identity_document_type_id': identityDocTypeId,
@@ -450,6 +470,11 @@ class ApiService {
         a['date_of_issue'].toString(),
       );
       if (cmpDate != 0) return cmpDate;
+      // Mismo día: por hora real de emisión (HH:mm:ss), más reciente primero.
+      final cmpTime = b['time_of_issue'].toString().compareTo(
+        a['time_of_issue'].toString(),
+      );
+      if (cmpTime != 0) return cmpTime;
       return b['number'].toString().compareTo(a['number'].toString());
     });
     return combined;

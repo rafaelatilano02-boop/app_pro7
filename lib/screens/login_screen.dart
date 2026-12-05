@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/api_service.dart';
@@ -61,6 +62,8 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  static const _secure = FlutterSecureStorage();
+
   Future<void> _loadSavedCredentials() async {
     final prefs = await SharedPreferences.getInstance();
     final savedSubdomain = prefs.getString('subdomain');
@@ -71,6 +74,12 @@ class _LoginScreenState extends State<LoginScreen> {
     if (savedEmail != null && savedEmail.isNotEmpty) {
       _emailController.text = savedEmail;
     }
+    try {
+      final savedPass = await _secure.read(key: 'saved_password');
+      if (savedPass != null && savedPass.isNotEmpty && mounted) {
+        _passwordController.text = savedPass;
+      }
+    } catch (_) {}
   }
 
   Future<void> _handleLogin() async {
@@ -96,8 +105,15 @@ class _LoginScreenState extends State<LoginScreen> {
       final prefs = await SharedPreferences.getInstance();
       if (_rememberCredentials) {
         await prefs.setString('saved_email', _emailController.text.trim());
+        try {
+          await _secure.write(
+              key: 'saved_password', value: _passwordController.text);
+        } catch (_) {}
       } else {
         await prefs.remove('saved_email');
+        try {
+          await _secure.delete(key: 'saved_password');
+        } catch (_) {}
       }
 
       if (!mounted) return;
@@ -385,7 +401,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 dense: true,
-                title: const Text('Recordar empresa y correo'),
+                title: const Text('Recordar empresa, correo y contraseña'),
               ),
               const SizedBox(height: 10),
               FilledButton.icon(
