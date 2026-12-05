@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../services/theme_service.dart';
+import 'dispatch_screen.dart';
+import 'inventory_screen.dart';
 import 'login_screen.dart';
+import 'validate_cpe_screen.dart';
 import 'pos_screen.dart';
 import 'sales_history_screen.dart';
 import 'cash_screen.dart';
@@ -137,6 +140,27 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.people_alt_rounded,
                       color: Colors.blueGrey,
                       onTap: () => _open(context, const CustomersScreen()),
+                    ),
+                    _ModuleCard(
+                      title: 'Guías de remisión',
+                      subtitle: 'Emitir y enviar a SUNAT',
+                      icon: Icons.local_shipping_rounded,
+                      color: Colors.deepOrange,
+                      onTap: () => _open(context, const DispatchScreen()),
+                    ),
+                    _ModuleCard(
+                      title: 'Inventario',
+                      subtitle: 'Stock, ingresos y salidas',
+                      icon: Icons.warehouse_rounded,
+                      color: Colors.cyan.shade700,
+                      onTap: () => _open(context, const InventoryScreen()),
+                    ),
+                    _ModuleCard(
+                      title: 'Validar comprobante',
+                      subtitle: 'Consulta en SUNAT',
+                      icon: Icons.verified_rounded,
+                      color: Colors.lightGreen.shade800,
+                      onTap: () => _open(context, const ValidateCpeScreen()),
                     ),
                     _ModuleCard(
                       title: 'Configuración',

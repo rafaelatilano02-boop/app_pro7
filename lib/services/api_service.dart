@@ -1430,4 +1430,82 @@ class ApiService {
       };
     }
   }
+
+  // ───────────────────── Guías de remisión ─────────────────────
+
+  /// Series de guía de remisión remitente (09).
+  static Future<List> getDispatchSeries() async {
+    final data = await ApiClient.getJson('/document/series-dispatch');
+    return ApiClient.extractList(data)
+        .where((s) => s is Map && '${s['document_type_id']}' == '09')
+        .toList();
+  }
+
+  /// Catálogos: motivos, modos de transporte, vehículos, choferes, etc.
+  static Future<Map> getDispatchTables() async {
+    final data = await ApiClient.getJson('/dispatches/tables');
+    return data is Map ? data : {};
+  }
+
+  static Future<List> getDispatches({String input = ''}) async {
+    final data = await ApiClient.getJson(
+      '/dispatches/records?input=${Uri.encodeComponent(input.trim())}',
+    );
+    return ApiClient.extractList(data);
+  }
+
+  static Future<Map> createDispatch(Map payload) => ApiClient.postJson(
+    '/dispatches',
+    payload,
+    errorPrefix: 'Error al emitir la guía',
+  );
+
+  static Future<Map> sendDispatch(String externalId) => ApiClient.postJson(
+    '/dispatches/send',
+    {'external_id': externalId},
+    errorPrefix: 'Error al enviar la guía',
+  );
+
+  static Future<Map> dispatchStatusTicket(String externalId) =>
+      ApiClient.postJson('/dispatches/status_ticket', {
+        'external_id': externalId,
+      }, errorPrefix: 'Error al consultar la guía');
+
+  // ───────────────────── Validador de comprobantes ─────────────────────
+
+  /// Consulta en SUNAT si un comprobante existe y su estado.
+  static Future<Map> validateCpe({
+    required String ruc,
+    required String documentTypeId,
+    required String series,
+    required String number,
+    required String date,
+    required String total,
+  }) => ApiClient.postJson('/services/validate_cpe', {
+    'numero_ruc_emisor': ruc.trim(),
+    'codigo_tipo_documento': documentTypeId,
+    'serie_documento': series.trim().toUpperCase(),
+    'numero_documento': number.trim(),
+    'fecha_de_emision': date,
+    'total': total.trim(),
+  }, errorPrefix: 'Error al validar el comprobante');
+
+  // ───────────────────── Inventario ─────────────────────
+
+  /// Ingreso o salida de stock (`input` / `output`).
+  static Future<Map> inventoryMovement({
+    required dynamic itemId,
+    required String itemCode,
+    required dynamic warehouseId,
+    required String transactionId,
+    required String type,
+    required double quantity,
+  }) => ApiClient.postJson('/inventory/transaction', {
+    'item_id': itemId,
+    'item_code': itemCode,
+    'warehouse_id': warehouseId,
+    'inventory_transaction_id': transactionId,
+    'type': type,
+    'quantity': quantity,
+  }, errorPrefix: 'Error al registrar el movimiento');
 }

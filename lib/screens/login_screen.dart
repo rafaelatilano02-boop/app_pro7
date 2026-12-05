@@ -401,7 +401,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 dense: true,
-                title: const Text('Recordar empresa, correo y contraseña'),
+                title: const Text('Recordar empresa, correo y clave'),
               ),
               const SizedBox(height: 10),
               FilledButton.icon(
